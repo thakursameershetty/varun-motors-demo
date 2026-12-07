@@ -64,7 +64,7 @@
 
   <div id="demoBanner" class="banner vm-banner">
     <span class="dot"></span>
-    <span class="vm-banner-text"><strong>Prototype</strong> · dummy data, nothing is really sent. Demo date: <b id="clockNow"></b></span>
+    <span class="vm-banner-text"><strong>Prototype</strong> · dummy data, nothing is really sent. <span class="vm-clk-l">Demo date:</span> <button type="button" class="vm-clk" id="clockDate" title="Jump to a day" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><b id="clockNow"></b><svg class="vm-clk-chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><select class="vm-clk vm-clk-time" id="clockTime" aria-label="Demo time" title="Change the demo time"></select></span>
     <span class="vm-banner-acts">
       <button class="btn sm" id="clockNext" data-icon="arrow-right" data-icon-end data-icon-size="14" title="Move the demo clock to tomorrow morning, to see the next greeting arrive">Next day</button>
       <button class="btn sm quiet hidden" id="clockReset" data-icon="undo-2" data-icon-size="14">Back to today</button>

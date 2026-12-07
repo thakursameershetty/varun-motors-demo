@@ -123,10 +123,26 @@ window.addEventListener('popstate', () => showTab(location.pathname.slice(1), fa
 // ---------- the demo clock (banner) ----------
 function renderClock() {
   const now = S.simNow();
-  $('#clockNow').textContent = new Date(now).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  $('#clockNow').textContent = new Date(now).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  // the time list: half-hour slots plus the current minute; times before the real now can't be picked
+  const cur = new Date(now), curT = `${String(cur.getHours()).padStart(2, '0')}:${String(cur.getMinutes()).padStart(2, '0')}`;
+  const key = S.midnight(now) + curT + (Date.now() - Date.now() % 60000);
+  const sel = $('#clockTime');
+  if (sel.dataset.key !== key && !(document.querySelector('.ss-pop') && document.activeElement === sel)) {
+    sel.dataset.key = key;
+    const day = S.midnight(now), slots = Array.from({ length: 33 }, (_, i) => { const m = 360 + i * 30; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; });
+    sel.innerHTML = [...new Set([...slots, curT])].sort().map((t) => { const [h, m] = t.split(':').map(Number); const past = t !== curT && day + h * 3600000 + m * 60000 < Date.now() - 60000;
+      return `<option value="${t}" ${t === curT ? 'selected' : ''} ${past ? 'disabled' : ''}>${esc(S.fmtTime(day + h * 3600000 + m * 60000))}</option>`; }).join('');
+  }
   $('#clockReset').classList.toggle('hidden', Math.abs(S.settings().clockOffset) < 60000);
 }
 $('#clockNext').onclick = () => { S.skipToNextMorning(); toast('Moved to tomorrow 9:30 AM. Today\'s greeting has gone out.', '', 'Next day'); };
+const clockAt = () => new Date(S.simNow()).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+$('#clockDate').onclick = (e) => window.DatePick.open(e.currentTarget, {
+  value: new Date(S.midnight(S.simNow())), min: new Date(S.midnight(Date.now())), today: new Date(S.midnight(Date.now())), title: 'Jump to a day',
+  onPick: (d) => { S.jumpTo(d.getTime()); toast(S.midnight(d.getTime()) <= S.midnight(Date.now()) ? 'The demo clock is back to now.' : `Moved to ${clockAt()}. That morning's messages have gone out.`, '', 'Demo date'); },
+});
+$('#clockTime').onchange = (e) => { S.setTimeOfDay(e.target.value); toast(`Moved to ${clockAt()}.`, '', 'Demo time'); };
 $('#clockReset').onclick = () => { S.resetClock(); toast('The demo clock is back to now.'); };
 
 // SendON's fitHead: a header's toolbar sits beside the title while it fits, else it moves to its own row below.
@@ -1236,7 +1252,7 @@ function renderSettings() {
       <section class="set-group">
         <header class="set-gh"><h3>Demo clock</h3><p>Only for this prototype: move time forward to watch the bot's messages arrive.</p></header>
         <div class="card la-host set-gc">
-          ${row('Move time', `Now: ${esc($('#clockNow').textContent)}`, `<div class="row tight"><button class="btn sm" data-clock="next">Next day</button><button class="btn sm" data-clock="week">+7 days</button><button class="btn sm quiet" data-clock="reset">Back to today</button></div>`)}
+          ${row('Move time', `Now: ${esc(new Date(S.simNow()).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))}`, `<div class="row tight"><button class="btn sm" data-clock="next">Next day</button><button class="btn sm" data-clock="week">+7 days</button><button class="btn sm quiet" data-clock="reset">Back to today</button></div>`)}
         </div>
       </section>
       <section class="set-group set-danger">

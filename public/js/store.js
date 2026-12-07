@@ -289,6 +289,11 @@ export function jumpTo(dayMs) {
     s.settings.clockOffset = midnight(dayMs) <= realToday ? 0 : midnight(dayMs) + 9 * HOUR + 30 * 60000 - Date.now();
   });
 }
+// Set the demo clock to a time of day ('HH:MM') on the demo day it already shows; never before the real now.
+export function setTimeOfDay(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  mutate((s) => { const day = midnight(Date.now() + s.settings.clockOffset); s.settings.clockOffset = Math.max(0, day + h * HOUR + m * 60000 - Date.now()); });
+}
 export const skipDays = (d) => mutate((s) => { s.settings.clockOffset += d * DAY; });
 export const resetClock = () => mutate((s) => { s.settings.clockOffset = 0; });
 

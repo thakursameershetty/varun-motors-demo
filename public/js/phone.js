@@ -43,6 +43,7 @@ function setWho(id, screen = 'chat') {
   ui.expanded.clear();
   ui.seenIds.clear();
   ui.sheet = null;
+  closeDemo();
   sessionStorage.setItem('vm-who', id || '');
   const u = new URL(location.href);
   u.searchParams.set('c', id);
@@ -99,10 +100,9 @@ function renderList() {
   const today = S.midnight(S.simNow());
   const when = !last ? '' : last.ts >= today ? S.fmtTime(last.ts) : last.ts >= today - S.DAY ? 'Yesterday' : new Date(last.ts).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: '2-digit' });
   app.innerHTML = `
-    <div class="wl-head"><h1>WhatsApp</h1><span class="icons">${I.cam2}${I.kebab}</span></div>
+    <div class="wl-head"><h1>WhatsApp</h1><span class="icons">${I.cam2}<button type="button" class="kebab" aria-label="Demo controls">${I.kebab}</button></span></div>
     <div class="wl-search">${I.search}<span>Ask Meta AI or Search</span></div>
     <div class="wl-chips"><span class="on">All</span><span>Unread${unread ? ' ' + unread : ''}</span><span>Favourites</span><span>Groups</span></div>
-    <div class="wl-switch"><span>Phone of</span><select id="who2"></select><button type="button" id="next2">Next day</button></div>
     ${last ? `<div class="wl-row ${unread ? 'unread' : ''}" id="openChat">${avatar()}
       <div class="wl-main"><div class="wl-top"><b>${S.BUSINESS.name}${I.verified(15)}</b><time>${when}</time></div>
       <div class="wl-bot"><span>${last.dir === 'in' ? ticks() : ''}${esc(S.preview(last))}</span>${unread ? `<i>${unread}</i>` : ''}</div></div></div>
@@ -110,9 +110,6 @@ function renderList() {
     : `<div class="wl-empty">No chats yet.<br>When Varun Motors starts messages for ${esc(c?.name || 'this customer')}, their chat shows up here.</div>`}
     <span class="wl-fab">${I.chat}</span>`;
   $('#openChat')?.addEventListener('click', () => { ui.screen = 'chat'; ui.sig = ''; app.innerHTML = ''; render(); });
-  fillWho($('#who2'));
-  $('#who2').onchange = (e) => setWho(e.target.value, 'list');
-  $('#next2').onclick = () => S.skipToNextMorning();
 }
 
 // ---------- chat ----------
@@ -124,7 +121,7 @@ function renderChat() {
       <header class="wa-head">
         <button class="back" id="back" aria-label="Back">${I.back}</button>${avatar('sm')}
         <div class="wa-title"><b>${S.BUSINESS.name}${I.verified(16)}</b><small id="waSub"></small></div>
-        <button class="kebab" aria-label="Menu">${I.kebab}</button>
+        <button type="button" class="kebab" aria-label="Demo controls">${I.kebab}</button>
       </header>
       <div class="wa-body" id="waBody"></div>
       <button class="wa-jump hidden" id="jump" aria-label="Newest">${I.down}</button>
@@ -263,6 +260,55 @@ function phoneToast(text) {
   setTimeout(() => el.remove(), 2200);
 }
 
+// ---------- demo controls (the ⋮ button): whose phone, date and time; the side panel's controls, for small screens ----------
+const DEMO_TIMES = Array.from({ length: 33 }, (_, i) => { const m = 6 * 60 + i * 30; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; });
+const to12 = (t) => { const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+const CAL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>';
+function closeDemo() { document.querySelectorAll('.wa-scrim.demo, .wa-sheet.demo').forEach((el) => el.remove()); }
+function demoDayLabel() { return new Date(S.simNow()).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
+function demoTimeOptions() {
+  const now = S.simNow(), day = S.midnight(now), realNow = Date.now();
+  const cur = new Date(now), curT = `${String(cur.getHours()).padStart(2, '0')}:${String(cur.getMinutes()).padStart(2, '0')}`;
+  const list = DEMO_TIMES.includes(curT) ? DEMO_TIMES : [...DEMO_TIMES, curT].sort();
+  return list.map((t) => { const [h, m] = t.split(':').map(Number); const past = day + h * 3600000 + m * 60000 < realNow - 60000;
+    return `<option value="${t}" ${t === curT ? 'selected' : ''} ${past && t !== curT ? 'disabled' : ''}>${to12(t)}</option>`; }).join('');
+}
+function openDemo() {
+  closeDemo();
+  const screen = $('.screen');
+  const moved = Math.abs(S.settings().clockOffset) >= 60000;
+  screen.insertAdjacentHTML('beforeend', `<div class="wa-scrim demo" id="demoScrim"></div>
+    <div class="wa-sheet demo" role="dialog" aria-label="Demo controls">
+      <div class="grab"></div>
+      <header><button type="button" id="demoX" aria-label="Close">${I.close}</button><h2>Demo controls</h2></header>
+      <div class="dm-body">
+        <label class="dm-field"><span>Whose phone</span><select id="demoWho"></select></label>
+        <div class="dm-row">
+          <div class="dm-field"><span>Date</span><button type="button" class="dm-date" id="demoDate">${CAL}<b>${esc(demoDayLabel())}</b></button></div>
+          <label class="dm-field dm-time"><span>Time</span><select id="demoTime">${demoTimeOptions()}</select></label>
+        </div>
+        <div class="dm-acts"><button type="button" class="dm-btn primary" id="demoNext">Next day →</button>${moved ? '<button type="button" class="dm-btn" id="demoToday">Back to today</button>' : ''}</div>
+        <p class="dm-note">Moving the date forward shows the greetings and service reminders that arrive on that day.</p>
+        <a class="dm-link" href="/contacts" target="_blank" rel="noopener">Open the dashboard ↗</a>
+      </div>
+    </div>`);
+  fillWho($('#demoWho'));
+  const done = (msg) => { closeDemo(); if (msg) phoneToast(msg); };
+  const at = () => new Date(S.simNow()).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  $('#demoScrim').onclick = () => closeDemo();
+  $('#demoX').onclick = () => closeDemo();
+  $('#demoWho').onchange = (e) => { const c = S.contact(e.target.value); setWho(e.target.value, ui.screen); phoneToast(`Now showing ${c?.name.split(' ')[0] || 'their'}'s phone`); };
+  $('#demoDate').onclick = (e) => window.DatePick.open(e.currentTarget, {
+    value: new Date(S.midnight(S.simNow())), min: new Date(S.midnight(Date.now())), today: new Date(S.midnight(Date.now())), title: 'Jump to a day',
+    onPick: (d) => { S.jumpTo(d.getTime()); done(S.midnight(d.getTime()) <= S.midnight(Date.now()) ? 'Back to today' : `Moved to ${at()}`); },
+  });
+  $('#demoTime').onchange = (e) => { S.setTimeOfDay(e.target.value); done(`Moved to ${at()}`); };
+  $('#demoNext').onclick = () => { S.skipToNextMorning(); done(`Moved to ${at()}`); };
+  $('#demoToday')?.addEventListener('click', () => { S.resetClock(); done('Back to today'); });
+}
+app.addEventListener('click', (e) => { if (e.target.closest('.kebab')) openDemo(); });
+
 // ---------- start ----------
 ui.who = pickDefault();
 render(true);
+if (matchMedia('(max-width: 760px)').matches && !sessionStorage.getItem('vm-demo-tip')) { sessionStorage.setItem('vm-demo-tip', '1'); setTimeout(() => phoneToast('Tap ⋮ to change the date or the customer'), 900); }
