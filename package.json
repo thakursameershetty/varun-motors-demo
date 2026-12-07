@@ -1,0 +1,11 @@
+{
+  "name": "varun-motors-prototype",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Clickable prototype of the Varun Motors WhatsApp tool: dummy data, no backend.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  }
+}

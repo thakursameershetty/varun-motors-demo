@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#080f11" />
+  <title>WhatsApp demo · Varun Motors</title>
+  <link rel="icon" type="image/png" href="/brand/logo-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/pickers.css" />
+  <link rel="stylesheet" href="/css/phone.css" />
+</head>
+
+<body>
+  <aside class="wa-side" id="side">
+    <div class="ws-brand"><img src="/brand/logo-mark.png" alt="" /><div><b>WhatsApp demo</b><span>What the customer sees on their phone</span></div></div>
+    <label class="ws-field"><span>Whose phone</span><select id="who"></select></label>
+    <button type="button" class="ws-clock" id="clockBtn" title="Pick the demo date" aria-haspopup="dialog"><span class="ws-clock-l"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Demo date</span><b id="clock"></b><svg class="ws-clock-chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="ws-acts">
+      <button type="button" id="next">Next day →</button>
+      <button type="button" id="today" class="quiet hidden">Back to today</button>
+    </div>
+    <ul class="ws-tips">
+      <li>Add a customer in the dashboard: the welcome message lands here right away.</li>
+      <li>Tap <b>Select Branch</b> and the buttons: the bot answers, and the chat shows in the dashboard Inbox.</li>
+      <li><b>Next day</b>, or pick a day on the <b>Demo date</b> calendar, moves time forward to show the daily greeting and service reminders arriving.</li>
+      <li>Type <b>PAUSE</b>, <b>STOP</b> or <b>START</b> to try opting out.</li>
+    </ul>
+    <a class="ws-back" href="/contacts" target="_blank" rel="noopener">Open the dashboard ↗</a>
+  </aside>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="sbar"><b id="sbTime"></b><span class="sb-icons"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M12 18.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-4.2-3.3a6 6 0 0 1 8.4 0l-1.4 1.4a4 4 0 0 0-5.6 0zm-2.8-2.8a10 10 0 0 1 14 0l-1.4 1.4a8 8 0 0 0-11.2 0zM2.2 9.6a14 14 0 0 1 19.6 0l-1.4 1.4a12 12 0 0 0-16.8 0z"/></svg><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M2 22h3v-5H2zm5 0h3v-9H7zm5 0h3V8h-3zm5 0h3V2h-3z"/></svg><span class="sb-bat">84</span></span></div>
+      <div id="app" class="app"></div>
+    </div>
+  </div>
+
+  <script src="/sendon/menu.js"></script>
+  <script src="/sendon/select.js"></script>
+  <script src="/js/datepick.js"></script>
+  <script type="module" src="/js/phone.js"></script>
+</body>
+
+</html>

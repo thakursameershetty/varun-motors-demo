@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Varun Motors · WhatsApp</title>
+  <link rel="icon" type="image/png" href="/brand/logo-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/sendon/icons.css" />
+  <link rel="stylesheet" href="/sendon/style.css" />
+  <link rel="stylesheet" href="/css/proto.css" />
+  <script src="/sendon/icons.js"></script>
+  <script>
+    (function () {
+      var root = document.documentElement, pref = 'light';
+      try { pref = localStorage.getItem('theme') || 'light'; } catch (e) { }
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      window.applyTheme = function (p) {
+        root.dataset.theme = p;
+        root.dataset.mode = p === 'auto' ? (mq.matches ? 'dark' : 'light') : p;
+      };
+      mq.addEventListener('change', function () { window.applyTheme(root.dataset.theme); });
+      window.applyTheme(pref);
+    })();
+  </script>
+</head>
+
+<body>
+  <script>try { document.body.classList.add('nav-instant'); var p = location.pathname.replace(/^\/+|\/+$/g, ''); if (p === 'inbox' || localStorage.getItem('navCollapsed') === '1') document.body.classList.add('nav-mini'); } catch (e) {}</script>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><img class="logo vm-logo" src="/brand/logo-mark.png" alt="" /><span class="brand-name">Varun Motors</span>
+      <button class="icon-btn nav-toggle la-host" id="navToggle" data-icon="panel-left" data-icon-size="17"
+        title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true"></button>
+    </div>
+    <nav id="tabs" class="seg side-nav" aria-label="Pages">
+      <button data-icon="layout-grid" data-icon-size="16" data-tab="overview" title="Overview"><span class="nav-label">Overview</span></button>
+      <button data-icon="message-circle" data-icon-size="16" data-tab="inbox" title="Inbox"><span class="nav-label">Inbox</span><span class="nav-badge hidden" id="inboxBadge"></span></button>
+      <button data-icon="users" data-icon-size="16" data-tab="contacts" title="Contacts"><span class="nav-label">Contacts</span></button>
+      <button data-icon="chart-column-increasing" data-icon-size="16" data-tab="campaigns" title="Campaigns"><span class="nav-label">Campaigns</span></button>
+      <button data-icon="phone" data-icon-size="16" data-tab="numbers" title="Numbers"><span class="nav-label">Numbers</span></button>
+      <button data-icon="file-text" data-icon-size="16" data-tab="templates" title="Templates"><span class="nav-label">Templates</span></button>
+    </nav>
+    <nav id="tabsBottom" class="seg side-nav side-nav-bottom" aria-label="Settings">
+      <button type="button" onclick="window.open('/whatsapp-demo', '_blank')" data-icon="smartphone" data-icon-size="16" title="Open the customer's phone"><span class="nav-label">Open phone demo</span></button>
+      <button data-icon="settings" data-icon-size="16" data-tab="settings" title="Settings"><span class="nav-label">Settings</span></button>
+    </nav>
+    <div class="acct-row">
+      <button type="button" class="acct-btn" title="Varun Motors">
+        <span class="acct-av vm-acct-av"><img src="/brand/logo-mark.png" alt="" /></span><span class="acct-text"><b>Varun Motors</b><span>Service team</span></span>
+      </button>
+    </div>
+  </aside>
+
+  <header class="mbar">
+    <button type="button" class="icon-btn" id="drawerOpen" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar" data-icon="list" data-icon-size="20"></button>
+    <img class="logo vm-logo" src="/brand/logo-mark.png" alt="" />
+    <span class="mbar-title" id="mbarTitle">Varun Motors</span>
+    <a class="icon-btn" href="/whatsapp-demo" target="_blank" aria-label="Open phone demo" data-icon="smartphone" data-icon-size="19"></a>
+  </header>
+  <div class="drawer-scrim" id="drawerScrim"></div>
+
+  <div id="demoBanner" class="banner vm-banner">
+    <span class="dot"></span>
+    <span class="vm-banner-text"><strong>Prototype</strong> · dummy data, nothing is really sent. Demo date: <b id="clockNow"></b></span>
+    <span class="vm-banner-acts">
+      <button class="btn sm" id="clockNext" data-icon="arrow-right" data-icon-end data-icon-size="14" title="Move the demo clock to tomorrow morning, to see the next greeting arrive">Next day</button>
+      <button class="btn sm quiet hidden" id="clockReset" data-icon="undo-2" data-icon-size="14">Back to today</button>
+    </span>
+  </div>
+
+  <main>
+    <section id="tab-overview" class="tab hidden"></section>
+    <section id="tab-inbox" class="tab hidden">
+      <div class="inbox" id="inbox">
+        <aside class="ib-side">
+          <div class="ib-side-head"><h1>Inbox</h1></div>
+          <div class="ib-tools">
+            <div class="search-wrap ib-search" data-icon="search" data-icon-size="15">
+              <input id="ibSearch" class="search" type="search" placeholder="Search name or number" autocomplete="off" />
+            </div>
+            <div class="ib-filters">
+              <div class="seg" id="ibFilter">
+                <button data-f="all" class="active">All</button>
+                <button data-f="unread">Unread</button>
+                <button data-f="needs">Needs you</button>
+              </div>
+            </div>
+          </div>
+          <div class="ib-convs" id="ibConvs" role="list"></div>
+        </aside>
+        <div class="ib-chat" id="ibChat"></div>
+      </div>
+    </section>
+    <section id="tab-contacts" class="tab hidden"></section>
+    <section id="tab-campaigns" class="tab hidden"></section>
+    <section id="tab-numbers" class="tab hidden"></section>
+    <section id="tab-templates" class="tab hidden"></section>
+    <section id="tab-settings" class="tab hidden"></section>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modalTitle"></h2><button class="icon-btn" id="modalClose" aria-label="Close">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <div id="toasts"></div>
+
+  <script src="/sendon/menu.js"></script>
+  <script src="/sendon/select.js"></script>
+  <script src="/js/datepick.js"></script>
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+
+</html>

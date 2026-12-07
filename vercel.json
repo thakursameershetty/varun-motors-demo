@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/whatsapp-demo", "destination": "/whatsapp-demo.html" },
+    { "source": "/(overview|inbox|contacts|campaigns|numbers|templates|settings)", "destination": "/index.html" }
+  ]
+}
